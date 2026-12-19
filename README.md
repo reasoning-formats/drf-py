@@ -20,7 +20,7 @@ fixes; a new specification minor (0.5) gets a new library minor (0.5.0).
 pip install reasoning-formats
 ```
 
-Requires Python 3.9 or later. Dependencies are `jsonschema`, `PyYAML`, and
+Requires Python 3.10 or later. Dependencies are `jsonschema`, `PyYAML`, and
 `rfc3339-validator`. The last one is required: without it, `jsonschema`
 silently skips every `date-time` check. If it is missing, the library refuses to
 validate (`MissingFormatSupport`) rather than report a success that means nothing.
