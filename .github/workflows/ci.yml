@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The specification release this library implements. The tests validate its
+  # examples and fixtures, and check that the vendored schemas match it.
+  SPEC_REF: v0.4.0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: drf-py
+
+      - uses: actions/checkout@v4
+        with:
+          repository: reasoning-formats/reasoning-formats
+          ref: ${{ env.SPEC_REF }}
+          path: reasoning-formats
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        working-directory: drf-py
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff
+        working-directory: drf-py
+        run: ruff check .
+
+      - name: Vendored schemas match the specification
+        working-directory: drf-py
+        run: python scripts/sync_schemas.py ../reasoning-formats --check
+
+      - name: Pytest
+        working-directory: drf-py
+        env:
+          REASONING_FORMATS_SPEC: ${{ github.workspace }}/reasoning-formats
+        run: pytest
+
+      - name: The CLI validates the specification's examples
+        working-directory: reasoning-formats
+        run: reasoning-formats validate drf/examples crf/examples integration/examples --strict --quiet
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: The wheel installs and runs in a clean environment
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/*.whl
+          cd /tmp && /tmp/wheel-venv/bin/python -c "import reasoning_formats as rf; print(rf.__version__, rf.load_schema('drf')['\$id'])"
+          /tmp/wheel-venv/bin/reasoning-formats --version
