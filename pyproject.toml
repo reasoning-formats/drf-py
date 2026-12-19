@@ -1,61 +1,71 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "drf"
-version = "0.1.0"
-description = "Python library for DRF (Decision Reasoning Format) and CRF (Context Reasoning Format)"
+name = "reasoning-formats"
+version = "0.4.0"
+description = "Load and validate DRF (Decision Reasoning Format) and CRF (Context Reasoning Format) documents"
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
-authors = [
-    { name = "reasoning-formats contributors" }
-]
-keywords = ["drf", "crf", "decision", "reasoning", "format", "specification"]
+authors = [{ name = "Carlos Infantes", email = "set.is.set@gmail.com" }]
+keywords = ["drf", "crf", "decision-records", "adr", "reasoning", "context", "json-schema", "validation"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Documentation",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
+# rfc3339-validator is required, not optional: without it jsonschema silently
+# skips every "date-time" check. The package refuses to validate without it.
 dependencies = [
-    "pydantic>=2.0",
-    "pyyaml>=6.0",
-    "jsonschema>=4.0",
+    "jsonschema>=4.18",
+    "PyYAML>=6.0",
+    "rfc3339-validator>=0.1.4",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
-    "pytest-cov>=4.0",
-    "ruff>=0.1.0",
-    "mypy>=1.0",
+    "ruff>=0.6",
+    "build>=1.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/reasoning-formats/drf-py"
-Documentation = "https://github.com/reasoning-formats/reasoning-formats"
 Repository = "https://github.com/reasoning-formats/drf-py"
+Issues = "https://github.com/reasoning-formats/drf-py/issues"
+Specification = "https://github.com/reasoning-formats/reasoning-formats"
+Changelog = "https://github.com/reasoning-formats/reasoning-formats/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/drf", "src/crf"]
+packages = ["src/reasoning_formats"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/reasoning_formats", "tests", "scripts", "README.md", "LICENSE"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py39"
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W"]
-
-[tool.mypy]
-python_version = "3.9"
-strict = true
+select = ["E", "F", "I", "W", "B", "UP"]
+# Keep annotations Python 3.9-compatible (typing.List, Optional, Union).
+ignore = ["UP006", "UP007", "UP035", "UP045"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-ra"
+
