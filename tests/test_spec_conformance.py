@@ -171,7 +171,6 @@ PARITY_RUNS = {
 }
 
 
-@pytest.mark.skipif(sys.version_info < (3, 10), reason="the spec's scripts need Python 3.10+")
 @pytest.mark.parametrize("name", sorted(PARITY_RUNS))
 def test_same_findings_as_the_reference_validator(name, spec_dir):
     """scripts/validate.py --format json and this library agree, message for message."""
