@@ -5,9 +5,11 @@ DRF (Decision Reasoning Format) records a decision with its reasoning; CRF
 validated against. The specifications live at
 https://github.com/reasoning-formats/reasoning-formats.
 
-    >>> from reasoning_formats import load_drf, load_crf
+    >>> from reasoning_formats import load_drf, load_crf, validate
     >>> decision = load_drf("decisions/database-selection.drf.yaml")
     >>> entities = load_crf("context/organization-acme.crf.yaml")
+    >>> report = validate("decisions/", context=["context/"])
+    >>> report.ok(strict=True)
 
 The package version tracks the specification's major.minor: 0.4.x
 implements DRF/CRF 0.4.
@@ -36,6 +38,7 @@ from .report import (  # noqa: E402
     ValidationReport,
 )
 from .schema import load_schema  # noqa: E402
+from .validation import validate  # noqa: E402
 
 __all__ = [
     "ADVISORY",
@@ -58,4 +61,5 @@ __all__ = [
     "load_crf",
     "load_drf",
     "load_schema",
+    "validate",
 ]

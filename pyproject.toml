@@ -42,6 +42,9 @@ dev = [
     "build>=1.0",
 ]
 
+[project.scripts]
+reasoning-formats = "reasoning_formats.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/reasoning-formats/drf-py"
 Repository = "https://github.com/reasoning-formats/drf-py"
@@ -69,3 +72,7 @@ ignore = ["UP006", "UP007", "UP035", "UP045"]
 testpaths = ["tests"]
 addopts = "-ra"
 
+[tool.ruff.lint.per-file-ignores]
+# A near-verbatim port of the specification's scripts/_semantics.py; keeping it
+# textually close to the reference matters more than these two style rules.
+"src/reasoning_formats/semantics.py" = ["B007", "E501"]
